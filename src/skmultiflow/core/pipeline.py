@@ -1,3 +1,5 @@
+from inspect import Parameter, signature
+
 from skmultiflow.core import BaseSKMObject
 from sklearn.utils import tosequence
 
@@ -167,10 +169,19 @@ class Pipeline(BaseSKMObject):
         for name, transform in self.steps[:-1]:
             if transform is None:
                 pass
-            if hasattr(transform, 'fit_transform'):
-                Xt = transform.partial_fit_transform(Xt, y, classes=classes)
+            incremental = hasattr(transform, "partial_fit_transform")
+            fit_method = transform.partial_fit_transform if incremental else transform.partial_fit
+
+            # StreamTransform does not define classes, only pass it to transforms that accept it
+            # as a keyword argument
+            if any(p.kind is Parameter.VAR_KEYWORD
+                   or (p.name == "classes" and p.kind in (Parameter.POSITIONAL_OR_KEYWORD,
+                                                          Parameter.KEYWORD_ONLY))
+                   for p in signature(fit_method).parameters.values()):
+                result = fit_method(Xt, y, classes=classes)
             else:
-                Xt = transform.partial_fit(Xt, y, classes=classes).transform(Xt)
+                result = fit_method(Xt, y)
+            Xt = result if incremental else result.transform(Xt)
 
         if self._final_estimator is not None:
             if "classes" in self._final_estimator.partial_fit.__code__.co_varnames:
