@@ -21,20 +21,27 @@ class PerceptronMask(BaseSKMObject, ClassifierMixin):
     >>> # Setup the Perceptron Mask
     >>> perceptron = PerceptronMask()
     >>>
+    >>> # Pre-train the model with one sample, it must be fitted before predicting
+    >>> X, y = stream.next_sample()
+    >>> perceptron = perceptron.partial_fit(X, y, classes=stream.target_values)
+    >>>
     >>> n_samples = 0
     >>> correct_cnt = 0
     >>> while n_samples < 5000 and stream.has_more_samples():
-    >>>     X, y = stream.next_sample()
-    >>>     my_pred = perceptron.predict(X)
-    >>>     if y[0] == my_pred[0]:
-    >>>         correct_cnt += 1
-    >>>     perceptron.partial_fit(X, y, classes=stream.target_values)
-    >>>     n_samples += 1
+    ...     X, y = stream.next_sample()
+    ...     my_pred = perceptron.predict(X)
+    ...     if y[0] == my_pred[0]:
+    ...         correct_cnt += 1
+    ...     perceptron = perceptron.partial_fit(X, y, classes=stream.target_values)
+    ...     n_samples += 1
     >>>
     >>> # Display the results
     >>> print('Perceptron Mask usage example')
+    Perceptron Mask usage example
     >>> print('{} samples analyzed'.format(n_samples))
+    5000 samples analyzed
     >>> print("Perceptron's performance: {}".format(correct_cnt / n_samples))
+    Perceptron's performance: 0.8534
     """
     def __init__(self,
                  penalty=None,

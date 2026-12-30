@@ -1,6 +1,7 @@
 import numpy as np
 
 from array import array
+import doctest
 import os
 
 from skmultiflow.data import SEAGenerator
@@ -67,3 +68,12 @@ def test_perceptron(test_path):
 
     assert type(learner.predict(X)) == np.ndarray
     assert type(learner.predict_proba(X)) == np.ndarray
+
+
+@pytest.mark.filterwarnings('ignore::FutureWarning')
+def test_perceptron_docstring_example():
+    example, = doctest.DocTestFinder(recurse=False).find(
+        PerceptronMask, 'PerceptronMask', globs={})
+    results = doctest.DocTestRunner().run(example)
+    assert results.attempted > 0
+    assert results.failed == 0
